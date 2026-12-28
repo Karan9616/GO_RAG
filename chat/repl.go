@@ -98,16 +98,16 @@ func RunREPL(ctx context.Context, client *llm.Client, opts Options) error {
 
 
 type spinner struct {
-	stop chan struct{}
-	done chan struct{}
-	once sync.Once
+	stop chan struct{} // Sends a signal to tell the spinner to stop.
+	done chan struct{} // Signals that the spinner goroutine has completely finished.
+	once sync.Once     // Ensures the spinner is stopped only once.
 }
 
 // startSpinner starts the spinner
 func startSpinner(label string) *spinner {
 	s := &spinner{stop: make(chan struct{}), done: make(chan struct{})}
 	go func() {
-		defer close(s.done)
+		defer close(s.done) // this is used to close the Done channel 
 		// frames for spinner
 		frames := []string{"|", "/", "-", "\\"}
 		t := time.NewTicker(80 * time.Millisecond)
