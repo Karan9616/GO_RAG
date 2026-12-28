@@ -17,7 +17,7 @@ type Result struct {
 	//	  0.60-0.80  related
 	//	  0.40-0.60  weakly related
 	//	  < 0.40   probably noise
-	Score    float64
+	Score    float32
 }
 
 type Store interface {

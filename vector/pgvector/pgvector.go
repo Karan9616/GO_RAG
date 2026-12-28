@@ -1,30 +1,28 @@
 package pgvector
 
 import (
+	"Go_RAG/vector"
 	"context"
 	"encoding/json"
 	"errors"
 	"fmt"
-	"rag-course/vector"
 
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/pgvector/pgvector-go"
-	pgxvec "github.com/pgvector/pgvector-go/pgx"  // here pgxvec is an alias for the pgvector-go/pgx package
+	pgxvec "github.com/pgvector/pgvector-go/pgx" // here pgxvec is an alias for the pgvector-go/pgx package
 )
 
 type Options struct {
-
-	DSN string // Database connection string (Data Source Name)
-	EmbeddingDim int // Dimension of the embedding vectors (e.g., 1536 for OpenAI embeddings)
+	DSN          string // Database connection string (Data Source Name)
+	EmbeddingDim int    // Dimension of the embedding vectors (e.g., 1536 for OpenAI embeddings)
 }
 
 // Store is the Postgres + pgvector implementation of vector.Store.
 type Store struct {
-	// connection Pool 
+	// connection Pool
 	pool *pgxpool.Pool
 }
-
 
 func New(ctx context.Context, opts Options) (*Store, error) {
 	if opts.DSN == "" {
@@ -112,7 +110,7 @@ func firstLine(s string) string {
 
 // Upsert inserts new rows or replaces existing ones by ID, in a single
 // transaction so partial batches don't leak.
-func (s *Store) Upsert(ctx context.Context, docs []vector.Document) error {
+func (s *Store) UpsertDocument(ctx context.Context, docs []vector.Document) error {
 	if len(docs) == 0 {
 		return nil
 	}
@@ -151,4 +149,79 @@ func marshalMetadata(m map[string]string) ([]byte, error) {
 	}
 
 	return json.Marshal(m)
+}
+
+func (s *Store) Query(ctx context.Context, embedding []float32, topK int) ([]vector.Result, error) {
+	if topK <= 0 {
+		return nil, nil
+	}
+
+	const stmt = `
+		select id, content, metadata, embedding <=> $1 as distance
+		from documents
+		order by embedding <=> $1
+		limit $2
+	`
+
+	rows, err := s.pool.Query(ctx, stmt, pgvector.NewVector(embedding), topK)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+
+	var results []vector.Result
+	for rows.Next() {
+		var (
+			r        vector.Result
+			metaRaw  []byte
+			distance float32
+		)
+
+		if err := rows.Scan(&r.Document.ID, &r.Document.Content, &metaRaw, &distance); err != nil {
+			return nil, err
+		}
+		if err := unmarshalMetadata(metaRaw, &r.Document.Metadata); err != nil {
+			return nil, fmt.Errorf("metadata for %s: %w", r.Document.ID, err)
+		}
+		r.Score = float32(1 - distance)
+		results = append(results, r)
+	}
+
+	return results, rows.Err()
+}
+
+func unmarshalMetadata(raw []byte, dst *map[string]string) error {
+	if len(raw) == 0 {
+		*dst = nil
+		return nil
+	}
+	return json.Unmarshal(raw, dst)
+}
+
+// Delete removes documents by ID. Missing IDs are not an error — the
+// DELETE simply matches zero rows for them.
+func (s *Store) Delete(ctx context.Context, ids []string) error {
+	if len(ids) == 0 {
+		return nil
+	}
+
+	_, err := s.pool.Exec(ctx, `delete from documents where id = ANY($1)`, ids)
+	return err
+}
+
+// DeleteBySource removes every row whose "source" metadata key
+// matches source.
+func (s *Store) DeleteBySource(ctx context.Context, source string) error {
+	if source == "" {
+		return nil
+	}
+
+	_, err := s.pool.Exec(ctx, `delete from documents where metadata->>'source' = $1`, source)
+	return err
+}
+
+// Close releases the connection pool.
+func (s *Store) Close() error {
+	s.pool.Close()
+	return nil
 }
