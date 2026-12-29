@@ -42,13 +42,21 @@ type Client struct {
 }
 
 func New(cfg config.Config) *Client {
+	return NewClient(cfg,cfg.BaseURL,cfg.APIKey)
+}
+
+func NewEmbedder(cfg config.Config) *Client {
+	return NewClient(cfg,cfg.EmbeddingBaseURL,cfg.EmbeddingAPIKey)
+}
+
+func NewClient(cfg config.Config,BaseURL string,APIKey string) *Client {
 	opts := []option.RequestOption{}
 
-	if cfg.BaseURL != "" {
-		opts = append(opts, option.WithBaseURL(cfg.BaseURL))
+	if BaseURL != "" {
+		opts = append(opts, option.WithBaseURL(BaseURL))
 	}
-	if cfg.APIKey != "" {
-		opts = append(opts, option.WithAPIKey(cfg.APIKey))
+	if APIKey != "" {
+		opts = append(opts, option.WithAPIKey(APIKey))
 	}
 
 	return &Client{cfg: cfg, sdk: openai.NewClient(opts...)}

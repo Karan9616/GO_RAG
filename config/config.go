@@ -18,6 +18,12 @@ type Config struct {
 	//   text-embedding-3-large  → 3072
 	//   nomic-embed-text         → 768
 	EmbeddingDim int
+    
+	// this is for Embedding MOdel ( Using Gemini API for Embeddings)
+	EmbeddingModel string
+	EmbeddingBaseURL   string
+	EmbeddingAPIKey    string
+
 }
 
 func Load() Config {
@@ -31,6 +37,9 @@ func Load() Config {
 		SystemPromptFile: os.Getenv("SYSTEM_PROMPT_FILE"),
 		DatabaseURL: os.Getenv("DATABASE_URL"),
 		EmbeddingDim: atoiOr(os.Getenv("EMBEDDING_DIM"), 0),
+		EmbeddingBaseURL: os.Getenv("EMBEDDING_BASE_URL"),
+		EmbeddingAPIKey: os.Getenv("EMBEDDING_API_KEY"),
+		EmbeddingModel: os.Getenv("EMBEDDING_MODEL"),	
 	}
 
 	   if cfg.BaseURL == "" {
@@ -43,6 +52,13 @@ func Load() Config {
 
 	if cfg.EmbeddingDim == 0 {
 		cfg.EmbeddingDim = 768
+	}
+
+	if cfg.EmbeddingBaseURL == "" {
+		cfg.EmbeddingBaseURL = cfg.BaseURL
+		if cfg.EmbeddingAPIKey == "" {
+			cfg.EmbeddingAPIKey = cfg.APIKey
+		}
 	}
 
     return cfg
