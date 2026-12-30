@@ -46,10 +46,23 @@ func New(cfg config.Config) *Client {
 }
 
 func NewEmbedder(cfg config.Config) *Client {
-	return NewClient(cfg,cfg.EmbeddingBaseURL,cfg.EmbeddingAPIKey)
+	return NewEmbedderClient(cfg,cfg.EmbeddingBaseURL,cfg.EmbeddingAPIKey)
 }
 
 func NewClient(cfg config.Config,BaseURL string,APIKey string) *Client {
+	opts := []option.RequestOption{}
+
+	if BaseURL != "" {
+		opts = append(opts, option.WithBaseURL(BaseURL))
+	}
+	if APIKey != "" {
+		opts = append(opts, option.WithAPIKey(APIKey))
+	}
+
+	return &Client{cfg: cfg, sdk: openai.NewClient(opts...)}
+}
+
+func NewEmbedderClient(cfg config.Config,BaseURL string,APIKey string) *Client {
 	opts := []option.RequestOption{}
 
 	if BaseURL != "" {

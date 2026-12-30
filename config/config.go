@@ -20,9 +20,12 @@ type Config struct {
 	EmbeddingDim int
     
 	// this is for Embedding MOdel ( Using Gemini API for Embeddings)
-	EmbeddingModel string
+	
 	EmbeddingBaseURL   string
 	EmbeddingAPIKey    string
+    EmbeddingModel string
+	IngestDir      string
+	ProcessedDir   string
 
 }
 
@@ -40,6 +43,8 @@ func Load() Config {
 		EmbeddingBaseURL: os.Getenv("EMBEDDING_BASE_URL"),
 		EmbeddingAPIKey: os.Getenv("EMBEDDING_API_KEY"),
 		EmbeddingModel: os.Getenv("EMBEDDING_MODEL"),	
+		IngestDir: os.Getenv("INGEST_DIR"),
+		ProcessedDir: os.Getenv("PROCESSED_DIR"),
 	}
 
 	   if cfg.BaseURL == "" {
@@ -55,10 +60,22 @@ func Load() Config {
 	}
 
 	if cfg.EmbeddingBaseURL == "" {
-		cfg.EmbeddingBaseURL = cfg.BaseURL
+		cfg.EmbeddingBaseURL = cfg.BaseURL  // this uses the default Model available
 		if cfg.EmbeddingAPIKey == "" {
 			cfg.EmbeddingAPIKey = cfg.APIKey
 		}
+	}
+
+	if cfg.EmbeddingModel == "" {
+		cfg.EmbeddingModel = "gemini-embedding-001"
+	}
+
+	if cfg.IngestDir == "" {
+		cfg.IngestDir = "./documents"
+	}
+
+	if cfg.ProcessedDir == "" {
+		cfg.ProcessedDir = "./documents/processed"
 	}
 
     return cfg
