@@ -71,11 +71,11 @@ func Load() Config {
 	}
 
 	if cfg.IngestDir == "" {
-		cfg.IngestDir = "./documents"
+		cfg.IngestDir = "./documents/upload_here"
 	}
 
 	if cfg.ProcessedDir == "" {
-		cfg.ProcessedDir = "./documents/processed"
+		cfg.ProcessedDir = "./documents/processed_docs"
 	}
 
     return cfg

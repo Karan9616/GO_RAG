@@ -6,8 +6,8 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
-	"rag-course/llm"
-	"rag-course/vector"
+	"Go_RAG/llm"
+	"Go_RAG/vector"
 	"strconv"
 	"strings"
 	"time"
@@ -110,7 +110,7 @@ func processContent(ctx context.Context, source string, content []byte, opts Opt
 		}
 	}
 
-	if err := store.Upsert(ctx, docs); err != nil {
+	if err := store.UpsertDocument(ctx, docs); err != nil {
 		return 0, err
 	}
 

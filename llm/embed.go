@@ -7,7 +7,7 @@ import (
 	"github.com/openai/openai-go/v3"
 )
 
-type Embeddder interface {
+type Embedder interface {
 	// Embed takes a string and returns a vector embedding of that string.
 	Embed(ctx context.Context, text []string) ([][]float32, error)
 }
@@ -20,6 +20,7 @@ func (c *Client) Embed(ctx context.Context, texts []string) ([][]float32, error)
 	resp ,err := c.sdk.Embeddings.New(ctx, openai.EmbeddingNewParams{
 		Model: c.cfg.EmbeddingModel,
 		Input: openai.EmbeddingNewParamsInputUnion{OfArrayOfStrings: texts},
+		Dimensions: openai.Int(int64(c.cfg.EmbeddingDim)),
 	})
 
 	if err != nil {

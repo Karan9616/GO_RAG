@@ -15,20 +15,23 @@ import (
 
 // Run is the program's main loop.
 // this file is the main Orchestartion File
-func Run(ctx context.Context, cfg config.Config) error {
+func Run(parent context.Context, cfg config.Config) error {
 	logger := log.New(os.Stderr, "[rag] ", log.LstdFlags)
-	
+
 	client := llm.New(cfg)
 
 	embedder := llm.NewEmbedder(cfg)
-	
+
+	// this is Child Context
+	ctx, cancel := context.WithCancel(parent)
+	defer cancel()
 
 	store, err := openStore(ctx, cfg)
 	if err != nil {
 		logger.Printf("vector store disabled: %v", err)
 	}
 
-		var wg sync.WaitGroup
+	var wg sync.WaitGroup
 	if store != nil {
 		wg.Go(func() {
 			opts := ingest.Options{
@@ -43,7 +46,6 @@ func Run(ctx context.Context, cfg config.Config) error {
 		logger.Printf("watching %s for new documents", cfg.IngestDir)
 	}
 
-	
 	// Defer Close so the connection pool drains
 	// cleanly on exit (Ctrl-C, REPL quit, or any error). Guarded by
 	// the nil-check because openStore returns a nil interface when
@@ -62,8 +64,7 @@ func Run(ctx context.Context, cfg config.Config) error {
 	return replErr
 }
 
-
-// this retqurns a vector.Store( which is the interface for Database implmenttation like Upsert() , Delete()) 
+// this retqurns a vector.Store( which is the interface for Database implmenttation like Upsert() , Delete())
 // so that these interface methods can be used in the chat/repl.go file for vector store operations.
 // implementation if DATABASE_URL is set, or nil if not. The
 func openStore(ctx context.Context, cfg config.Config) (vector.Store, error) {

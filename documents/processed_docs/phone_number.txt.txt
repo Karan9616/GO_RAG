@@ -1,0 +1,59 @@
+User 1
+Name: Alex Morgan
+Phone: +1-202-555-0101
+Email: user01@example.com
+Address: 101 Example Street, Sample City, ZZ 00001, USA
+
+User 2
+Name: Jamie Rivera
+Phone: +1-202-555-0102
+Email: user02@example.com
+Address: 202 Test Avenue, Sample City, ZZ 00002, USA
+
+User 3
+Name: Taylor Kim
+Phone: +1-202-555-0103
+Email: user03@example.com
+Address: 303 Demo Road, Sample City, ZZ 00003, USA
+
+User 4
+Name: Jordan Patel
+Phone: +1-202-555-0104
+Email: user04@example.com
+Address: 404 Fiction Lane, Sample City, ZZ 00004, USA
+
+User 5
+Name: Casey Brooks
+Phone: +1-202-555-0105
+Email: user05@example.com
+Address: 505 Mockingbird Drive, Sample City, ZZ 00005, USA
+
+User 6
+Name: Riley Chen
+Phone: +1-202-555-0106
+Email: user06@example.com
+Address: 606 Placeholder Court, Sample City, ZZ 00006, USA
+
+User 7
+Name: Morgan Lee
+Phone: +1-202-555-0107
+Email: user07@example.com
+Address: 707 Sandbox Boulevard, Sample City, ZZ 00007, USA
+
+User 8
+Name: Avery Singh
+Phone: +1-202-555-0108
+Email: user08@example.com
+Address: 808 Prototype Way, Sample City, ZZ 00008, USA
+
+User 9
+Name: Quinn Davis
+Phone: +1-202-555-0109
+Email: user09@example.com
+Address: 909 Example Circle, Sample City, ZZ 00009, USA
+
+User 10
+Name: Skylar Nguyen
+Phone: +1-202-555-0110
+Email: user10@example.com
+Address: 1010 Test Terrace, Sample City, ZZ 00010, USA
