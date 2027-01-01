@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="440" viewBox="0 0 1100 440" font-family="Segoe UI, Arial, sans-serif">
+  <title>GO_RAG components</title>
+  <defs>
+    <marker id="arrow" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto">
+      <path d="M0 0L7 4L0 8Z" fill="#60758c"/>
+    </marker>
+  </defs>
+  <rect width="1100" height="440" rx="18" fill="#f5f8fc"/>
+  <text x="32" y="40" font-size="26" font-weight="bold" fill="#142e48">GO_RAG components</text>
+  <path d="M330 105H395" fill="none" stroke="#60758c" stroke-width="2.5" marker-end="url(#arrow)"/>
+  <path d="M700 105H765" fill="none" stroke="#60758c" stroke-width="2.5" marker-end="url(#arrow)"/>
+  <path d="M920 145V169H180V200" fill="none" stroke="#60758c" stroke-width="2.5" marker-end="url(#arrow)"/>
+  <path d="M550 169V200" fill="none" stroke="#60758c" stroke-width="2.5" marker-end="url(#arrow)"/>
+  <path d="M920 169V200" fill="none" stroke="#60758c" stroke-width="2.5" marker-end="url(#arrow)"/>
+  <path d="M330 240H395" fill="none" stroke="#60758c" stroke-width="2.5" marker-end="url(#arrow)"/>
+  <path d="M180 280V335" fill="none" stroke="#60758c" stroke-width="2.5" marker-end="url(#arrow)"/>
+  <path d="M550 280V335" fill="none" stroke="#60758c" stroke-width="2.5" marker-end="url(#arrow)"/>
+  <path d="M920 280V335" fill="none" stroke="#60758c" stroke-width="2.5" marker-end="url(#arrow)"/>
+  <path d="M845 280V303H635V335" fill="none" stroke="#60758c" stroke-width="2.5" marker-end="url(#arrow)"/>
+  <path d="M700 254H733V375H765" fill="none" stroke="#60758c" stroke-width="2.5" marker-end="url(#arrow)"/>
+  <path d="M475 280V303H255V335" fill="none" stroke="#60758c" stroke-width="2.5" marker-end="url(#arrow)"/>
+  <g transform="translate(30 65)" text-anchor="middle" fill="white">
+    <rect width="300" height="80" rx="12" fill="#174366"/>
+    <text x="150" y="33" font-size="22" font-weight="bold">CLI entry</text>
+    <text x="150" y="60" font-size="18">cmd/rag</text>
+  </g>
+  <g transform="translate(400 65)" text-anchor="middle" fill="white">
+    <rect width="300" height="80" rx="12" fill="#174366"/>
+    <text x="150" y="33" font-size="22" font-weight="bold">Read settings</text>
+    <text x="150" y="60" font-size="18">config</text>
+  </g>
+  <g transform="translate(770 65)" text-anchor="middle" fill="white">
+    <rect width="300" height="80" rx="12" fill="#174366"/>
+    <text x="150" y="33" font-size="22" font-weight="bold">Start services</text>
+    <text x="150" y="60" font-size="18">app</text>
+  </g>
+  <g transform="translate(30 200)" text-anchor="middle" fill="white">
+    <rect width="300" height="80" rx="12" fill="#09685f"/>
+    <text x="150" y="33" font-size="22" font-weight="bold">Chat loop</text>
+    <text x="150" y="60" font-size="18">chat</text>
+  </g>
+  <g transform="translate(400 200)" text-anchor="middle" fill="white">
+    <rect width="300" height="80" rx="12" fill="#09685f"/>
+    <text x="150" y="33" font-size="22" font-weight="bold">Retrieve context</text>
+    <text x="150" y="60" font-size="18">rag</text>
+  </g>
+  <g transform="translate(770 200)" text-anchor="middle" fill="white">
+    <rect width="300" height="80" rx="12" fill="#09685f"/>
+    <text x="150" y="33" font-size="22" font-weight="bold">Watch files</text>
+    <text x="150" y="60" font-size="18">ingest</text>
+  </g>
+  <g transform="translate(30 335)" text-anchor="middle" fill="white">
+    <rect width="300" height="80" rx="12" fill="#514188"/>
+    <text x="150" y="33" font-size="22" font-weight="bold">Chat API</text>
+    <text x="150" y="60" font-size="18">llm.Client</text>
+  </g>
+  <g transform="translate(400 335)" text-anchor="middle" fill="white">
+    <rect width="300" height="80" rx="12" fill="#514188"/>
+    <text x="150" y="33" font-size="22" font-weight="bold">Embedding API</text>
+    <text x="150" y="60" font-size="18">llm.Embedder</text>
+  </g>
+  <g transform="translate(770 335)" text-anchor="middle" fill="white">
+    <rect width="300" height="80" rx="12" fill="#514188"/>
+    <text x="150" y="33" font-size="22" font-weight="bold">PostgreSQL</text>
+    <text x="150" y="60" font-size="18">vector/pgvector</text>
+  </g>
+</svg>
