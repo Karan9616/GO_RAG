@@ -13,8 +13,7 @@ import (
 	"sync"
 )
 
-// Run is the program's main loop.
-// this file is the main Orchestartion File
+// Run runs the chat REPL alongside a background document watcher when storage is available.
 func Run(parent context.Context, cfg config.Config) error {
 	logger := log.New(os.Stderr, "[rag] ", log.LstdFlags)
 
@@ -22,8 +21,11 @@ func Run(parent context.Context, cfg config.Config) error {
 
 	embedder := llm.NewEmbedder(cfg)
 
-	// this is Child Context
+	// main supplies the parent context. Ctrl+C or SIGTERM cancels it, which
+	// also cancels the child context shared by the REPL and watcher.
+	// Calling cancel here lets Run stop both without canceling the parent.
 	ctx, cancel := context.WithCancel(parent)
+	// Release context resources even if Run returns early.
 	defer cancel()
 
 	store, err := openStore(ctx, cfg)
@@ -33,6 +35,9 @@ func Run(parent context.Context, cfg config.Config) error {
 
 	var wg sync.WaitGroup
 	if store != nil {
+		// wg.Go starts the watcher in a goroutine so Run can continue to the REPL.
+		// The group tracks this function until it returns. File handlers and
+		// timer callbacks started inside Watch are outside this group.
 		wg.Go(func() {
 			opts := ingest.Options{
 				SourceDir:    cfg.IngestDir,
@@ -46,10 +51,7 @@ func Run(parent context.Context, cfg config.Config) error {
 		logger.Printf("watching %s for new documents", cfg.IngestDir)
 	}
 
-	// Defer Close so the connection pool drains
-	// cleanly on exit (Ctrl-C, REPL quit, or any error). Guarded by
-	// the nil-check because openStore returns a nil interface when
-	// DATABASE_URL is unset.
+	// The deferred Close runs when Run returns, after wg.Wait below.
 	if store != nil {
 		defer store.Close()
 		logger.Printf("vector store ready")
@@ -59,14 +61,15 @@ func Run(parent context.Context, cfg config.Config) error {
 		SystemPromptFile: cfg.SystemPromptFile,
 	})
 
+	// Quitting the REPL can leave the parent active. Cancel before waiting
+	// so Watch can exit via <-ctx.Done(). A deferred cancel alone would
+	// run too late, leaving wg.Wait blocked on the watcher.
 	cancel()
 	wg.Wait()
 	return replErr
 }
 
-// this retqurns a vector.Store( which is the interface for Database implmenttation like Upsert() , Delete())
-// so that these interface methods can be used in the chat/repl.go file for vector store operations.
-// implementation if DATABASE_URL is set, or nil if not. The
+// openStore returns nil when DATABASE_URL is unset, so chat can run without ingestion.
 func openStore(ctx context.Context, cfg config.Config) (vector.Store, error) {
 	if cfg.DatabaseURL == "" {
 		return nil, nil
