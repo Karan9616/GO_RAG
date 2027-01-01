@@ -5,6 +5,7 @@ import (
 	"Go_RAG/config"
 	"Go_RAG/ingest"
 	"Go_RAG/llm"
+	"Go_RAG/rag"
 	"Go_RAG/vector"
 	"Go_RAG/vector/pgvector"
 	"context"
@@ -50,6 +51,8 @@ func Run(parent context.Context, cfg config.Config) error {
 		})
 		logger.Printf("watching %s for new documents", cfg.IngestDir)
 	}
+    
+
 
 	// The deferred Close runs when Run returns, after wg.Wait below.
 	if store != nil {
@@ -57,7 +60,16 @@ func Run(parent context.Context, cfg config.Config) error {
 		logger.Printf("vector store ready")
 	}
 
-	replErr := chat.RunREPL(ctx, client, chat.Options{
+	// get a retriever, which means we need a rewriter
+	var retriever *rag.Retriever
+	if store != nil {
+		retriever = rag.New(embedder, store, rag.Options{
+			TopK: 5,
+			Rewriter: rag.NewRewriter(client),
+		})
+	}
+
+	replErr := chat.RunREPL(ctx, client, retriever, chat.Options{
 		SystemPromptFile: cfg.SystemPromptFile,
 	})
 
