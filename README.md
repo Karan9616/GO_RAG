@@ -90,7 +90,7 @@ Defaults come from [config/config.go](config/config.go). The example above overr
 
 ## Project architecture
 
-![The CLI loads configuration and starts the chat loop, retriever and document watcher. They share chat, embedding and PostgreSQL clients.](docs/architecture.svg)
+![The CLI loads configuration and starts the chat loop, retriever and document watcher. They share chat, embedding and PostgreSQL clients.](docs/architecture.png)
 
 | Component | Responsibility |
 | --- | --- |
@@ -103,7 +103,7 @@ Defaults come from [config/config.go](config/config.go). The example above overr
 
 ### From file to answer
 
-![Files become stored vectors. A question is embedded and matched against those vectors. Ranked excerpts flow back through the chat model to the terminal.](docs/workflow.svg)
+![Files become stored vectors. A question is embedded and matched against those vectors. Ranked excerpts flow back through the chat model to the terminal.](docs/rag-workflow.png)
 
 1. **Index a file.** The watcher scans the upload folder on startup and listens for new files and writes. It skips hidden names beginning with a dot and does not recurse into subfolders. The chunker uses 1,000-byte windows with 100 bytes of overlap and prefers natural breaks. Each stored row includes text, a vector, filename, chunk index, total chunk count and ingestion time.
 2. **Search for a question.** The first question goes directly to the embedder. For follow-ups, the [rewriter](rag/rewriter.go) uses chat history to form a standalone query. If rewriting fails, the retriever uses the latest user message. PostgreSQL finds up to five nearest chunks by cosine distance.
